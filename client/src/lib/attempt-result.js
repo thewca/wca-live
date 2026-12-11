@@ -80,25 +80,15 @@ export function average(attemptResults, eventId) {
 
   if (attemptResults.some(isSkipped)) return SKIPPED_VALUE;
 
-  if (eventId === "333fm") {
-    const scaled = attemptResults.map((attemptResult) => attemptResult * 100);
-    switch (attemptResults.length) {
-      case 3:
-        return meanOfX(scaled);
-      case 5:
-        return averageOf5(scaled);
-      default:
-        throw new Error(
-          `Invalid number of attempt results, expected 3 or 5, got ${attemptResults.length}.`,
-        );
-    }
-  }
+  return meanOfAttempts(countingAttempts(attemptResults), eventId);
+}
 
+function countingAttempts(attemptResults) {
   switch (attemptResults.length) {
     case 3:
-      return roundOver10Mins(meanOfX(attemptResults));
+      return attemptResults;
     case 5:
-      return roundOver10Mins(averageOf5(attemptResults));
+      return attemptResults.slice().sort(compareAttemptResults).slice(1, 4);
     default:
       throw new Error(
         `Invalid number of attempt results, expected 3 or 5, got ${attemptResults.length}.`,
@@ -107,32 +97,24 @@ export function average(attemptResults, eventId) {
 }
 
 /* See: https://www.worldcubeassociation.org/regulations/#9f2 */
-function roundOver10Mins(value) {
-  if (!isComplete(value)) return value;
-  if (value <= 10 * 6000) return value;
-  return Math.round(value / 100) * 100;
-}
-
-/* See: https://www.worldcubeassociation.org/regulations/#9f2 */
-function truncateOver10Mins(value) {
+export function truncateOver10Mins(value) {
   if (!isComplete(value)) return value;
   if (value <= 10 * 6000) return value;
   return Math.floor(value / 100) * 100;
 }
 
-function averageOf5(attemptResults) {
-  const [, x, y, z] = attemptResults.slice().sort(compareAttemptResults);
-  return meanOfX([x, y, z]);
-}
+function meanOfAttempts(attempts, eventId) {
+  if (!attempts.every(isComplete)) return DNF_VALUE;
 
-function meanOfX(attemptResults) {
-  if (!attemptResults.every(isComplete)) return DNF_VALUE;
-  return mean(attemptResults);
-}
+  const sum = attempts.reduce((x, y) => x + y, 0);
+  if (eventId === "333fm") {
+    return Math.round((sum * 100) / attempts.length);
+  }
 
-function mean(values) {
-  const sum = values.reduce((x, y) => x + y, 0);
-  return Math.round(sum / values.length);
+  const mean = sum / attempts.length;
+  // WCA Regulations 9f1, 9f2, and 9f10: round the mean of the recorded attempts once.
+  if (mean > 60_000) return Math.round(mean / 100) * 100;
+  return Math.round(mean);
 }
 
 /**
@@ -155,19 +137,13 @@ function mean(values) {
 export function projectedAverage(attemptResults, eventId, format) {
   if (attemptResults.length === 0) return SKIPPED_VALUE;
 
-  if (eventId === "333fm") {
-    if (!attemptResults.every(isComplete)) return DNF_VALUE;
-    const scaled = attemptResults.map((attemptResult) => attemptResult * 100);
-    return mean(scaled);
-  }
-
-  if (format.numberOfAttempts === 3) {
-    return meanOfX(attemptResults);
+  if (eventId === "333fm" || format.numberOfAttempts === 3) {
+    return meanOfAttempts(attemptResults, eventId);
   }
 
   if (format.numberOfAttempts === 5) {
     if (attemptResults.length < 3) {
-      return meanOfX(attemptResults);
+      return meanOfAttempts(attemptResults, eventId);
     }
     if (attemptResults.length === 3) {
       const [, x] = attemptResults.slice().sort(compareAttemptResults);
@@ -175,9 +151,9 @@ export function projectedAverage(attemptResults, eventId, format) {
     }
     if (attemptResults.length === 4) {
       const [, x, y] = attemptResults.slice().sort(compareAttemptResults);
-      return meanOfX([x, y]);
+      return meanOfAttempts([x, y], eventId);
     }
-    return averageOf5(attemptResults);
+    return meanOfAttempts(countingAttempts(attemptResults), eventId);
   }
 
   throw new Error("Unexpected format");
@@ -201,8 +177,7 @@ export function bestPossibleAverage(attemptResults) {
   }
 
   const [x, y, z] = attemptResults.slice().sort(compareAttemptResults);
-  const mean = meanOfX([x, y, z]);
-  return roundOver10Mins(mean);
+  return meanOfAttempts([x, y, z]);
 }
 
 /**
@@ -223,8 +198,7 @@ export function worstPossibleAverage(attemptResults) {
   }
 
   const [, x, y, z] = attemptResults.slice().sort(compareAttemptResults);
-  const mean = meanOfX([x, y, z]);
-  return roundOver10Mins(mean);
+  return meanOfAttempts([x, y, z]);
 }
 
 /**

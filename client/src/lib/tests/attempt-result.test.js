@@ -64,6 +64,7 @@ describe("average", () => {
 
   it("returns 0 (skipped) if any attempt result is skipped", () => {
     expect(average([1000, 1100, 1300, 0, 1200], "333")).toEqual(0);
+    expect(average([24, -1, 0], "333fm")).toEqual(0);
   });
 
   it("returns -1 (DNF) if any unsuccessful attempt result is counting", () => {
@@ -83,9 +84,11 @@ describe("average", () => {
     expect(average([400, 500, 900], "333")).toEqual(600);
   });
 
-  it("rounds averages over 10 minutes to seconds", () => {
-    expect(average([60041, 60041, 60041], "333")).toEqual(60000);
-    expect(average([60051, 60051, 60051], "333")).toEqual(60100);
+  it("rounds the mean once at the precision based on the 10-minute rule", () => {
+    expect(average([59949, 60000, 60000], "777")).toEqual(59983);
+    expect(average([59949, 60100, 60100], "777")).toEqual(60000);
+    expect(average([59950, 60100, 60100], "777")).toEqual(60100);
+    expect(average([59000, 59949, 60100, 60100, -1], "333")).toEqual(60000);
   });
 
   it("returns correct average for 3x3x3 Fewest Moves", () => {
@@ -639,6 +642,15 @@ describe("projectedAverage", () => {
     expect(
       projectedAverage([100, 101, 102, 103, 200], event333, format),
     ).toEqual(102);
+  });
+
+  it("rounds projections and possible averages over 10 minutes to seconds", () => {
+    const attempts = [59949, 60100, 60100];
+    expect(projectedAverage(attempts, "777", { numberOfAttempts: 3 })).toEqual(
+      60000,
+    );
+    expect(bestPossibleAverage([...attempts, -1])).toEqual(60000);
+    expect(worstPossibleAverage([59000, ...attempts])).toEqual(60000);
   });
 
   it("returns scaled mean when event is 333 fewest moves", () => {

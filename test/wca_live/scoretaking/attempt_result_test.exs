@@ -70,6 +70,7 @@ defmodule WcaLive.Scoretaking.AttemptResultTest do
 
   test "average/2 returns skipped value if any attempt result is skipped" do
     assert 0 == AttemptResult.average([1000, 1100, 1300, 0, 1200], "333")
+    assert 0 == AttemptResult.average([24, -1, 0], "333fm")
   end
 
   test "average/2 returns DNF if any unsuccessful attempt result is counting" do
@@ -89,9 +90,11 @@ defmodule WcaLive.Scoretaking.AttemptResultTest do
     assert 600 == AttemptResult.average([400, 500, 900], "333")
   end
 
-  test "average/2 truncates averages over 10 minutes to seconds" do
-    assert 60000 == AttemptResult.average([60041, 60041, 60041], "333")
-    assert 60100 == AttemptResult.average([60051, 60051, 60051], "333")
+  test "average/2 rounds the mean once at the precision based on the 10-minute rule" do
+    assert 59_983 == AttemptResult.average([59_949, 60_000, 60_000], "777")
+    assert 60_000 == AttemptResult.average([59_949, 60_100, 60_100], "777")
+    assert 60_100 == AttemptResult.average([59_950, 60_100, 60_100], "777")
+    assert 60_000 == AttemptResult.average([59_000, 59_949, 60_100, 60_100, -1], "333")
   end
 
   test "average/2 returns correct average for 3x3x3 Fewest Moves" do

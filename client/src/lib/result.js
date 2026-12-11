@@ -1,5 +1,6 @@
 import { orderBy } from "./utils";
 import {
+  truncateOver10Mins,
   compareAttemptResults,
   formatAttemptResult,
   projectedAverage,
@@ -287,14 +288,16 @@ export function timeNeededToOvertake(result, format, overtakeResult) {
     if (bestVsProjected < 0) {
       // Best possible average beats overtake average
       if (isComplete(overtakeResult.projectedAverage)) {
-        return overtakeResult.projectedAverage - (betterBest ? 0 : 1);
+        return truncateOver10Mins(
+          overtakeResult.projectedAverage - (betterBest ? 0 : 1),
+        );
       }
       return SUCCESS_VALUE;
     }
     if (bestVsProjected == 0) {
       // Best possible average ties overtake average
       return isComplete(overtakeResult.best)
-        ? overtakeResult.best - 1
+        ? truncateOver10Mins(overtakeResult.best - 1)
         : SUCCESS_VALUE;
     }
     // Best possbile average loses to overtake average
@@ -311,7 +314,7 @@ export function timeNeededToOvertake(result, format, overtakeResult) {
     if (!isComplete(result.projectedAverage)) {
       // Both results incomplete. Overtake on best
       return isComplete(overtakeResult.best)
-        ? overtakeResult.best - 1
+        ? truncateOver10Mins(overtakeResult.best - 1)
         : SUCCESS_VALUE;
     }
     if (!isMean && isComplete(resultWorst)) {
@@ -330,9 +333,6 @@ export function timeNeededToOvertake(result, format, overtakeResult) {
   // At this point, projectedAverage and best are complete for both
   // result and overtakeResult
   const nextCountingSolves = result.attempts.length + (isMean ? 1 : -1);
-  const totalNeeded = overtakeResult.projectedAverage * nextCountingSolves;
-  // For a mean of 3, .01 can be added to achieve the same rounded result
-  const roundingBuffer = nextCountingSolves === 3 ? 1 : 0;
   // All counting solves are guaranteed to be complete. resultWorst might
   // be incomplete for averages but this is removed.
   let countingSum = sum(attemptResults);
@@ -340,15 +340,19 @@ export function timeNeededToOvertake(result, format, overtakeResult) {
     countingSum = countingSum - result.best - resultWorst;
   }
 
-  let needed = totalNeeded - countingSum + roundingBuffer;
-
-  const newBest = Math.min(needed, result.best);
-  // With the current "needed" value, the averages are tied.
-  // If best is not better, adjust needed to overtake
-  if (newBest >= overtakeResult.best) {
-    // Win by decreasing average by .01 or by overtaking on single
-    needed = Math.max(needed - nextCountingSolves, overtakeResult.best - 1);
+  const target = overtakeResult.projectedAverage;
+  // At 10:00, the next slower mean is a second away and the next faster mean is .01 away.
+  const slowerStep = target >= 60_000 ? 100 : 1;
+  const fasterStep = target > 60_000 ? 100 : 1;
+  const slowestAttemptBelow = (mean) =>
+    Math.ceil(mean * nextCountingSolves) - 1 - countingSum;
+  let needed = slowestAttemptBelow(target + slowerStep / 2);
+  if (!betterBest) {
+    const winOnAverage = slowestAttemptBelow(target - fasterStep / 2);
+    const winOnBest = Math.min(needed, overtakeResult.best - 1);
+    needed = Math.max(winOnAverage, winOnBest);
   }
+  needed = truncateOver10Mins(needed);
 
   let bestPossibleSolve = isMean ? 1 : result.best;
   let worstPossibleSolve =

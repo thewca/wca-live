@@ -108,49 +108,37 @@ defmodule WcaLive.Scoretaking.AttemptResult do
   @spec average(list(attempt_result()), String.t()) :: attempt_result()
   def average(_attempt_results, "333mbf"), do: @skipped_value
 
-  def average(attempt_results, "333fm") do
+  def average(attempt_results, event_id) do
     if Enum.any?(attempt_results, &skipped?/1) do
       @skipped_value
     else
-      scaled = Enum.map(attempt_results, &(&1 * 100))
+      attempts = counting_attempts(attempt_results)
 
-      case length(scaled) do
-        3 -> mean_of_3(scaled)
-        5 -> average_of_5(scaled)
+      if Enum.all?(attempts, &complete?/1) do
+        mean_of_3(attempts, event_id)
+      else
+        @dnf_value
       end
     end
   end
 
-  def average(attempt_results, _event_id) do
-    if Enum.any?(attempt_results, &skipped?/1) do
-      @skipped_value
-    else
-      case length(attempt_results) do
-        3 -> mean_of_3(attempt_results)
-        5 -> average_of_5(attempt_results)
-      end
-      |> round_over_10_minutes()
-    end
+  defp counting_attempts([_, _, _] = attempts), do: attempts
+
+  defp counting_attempts([_, _, _, _, _] = attempts) do
+    [_, x, y, z, _] = Enum.sort_by(attempts, &to_monotonic/1)
+    [x, y, z]
   end
 
-  # See: https://www.worldcubeassociation.org/regulations/#9f2
-  defp round_over_10_minutes(average) when average <= 10 * 6000, do: average
-  defp round_over_10_minutes(average), do: round(average / 100) * 100
-
-  defp average_of_5(attempt_results) when length(attempt_results) == 5 do
-    [_, x, y, z, _] = Enum.sort_by(attempt_results, &to_monotonic/1)
-    mean_of_3([x, y, z])
+  defp mean_of_3(attempts, "333fm") do
+    round(Enum.sum(attempts) * 100 / 3)
   end
 
-  defp mean_of_3(attempt_results) when length(attempt_results) == 3 do
-    if Enum.all?(attempt_results, &complete?/1) do
-      mean(attempt_results)
-    else
-      @dnf_value
-    end
-  end
+  defp mean_of_3(attempts, _event_id) do
+    mean = Enum.sum(attempts) / 3
 
-  defp mean([x, y, z]), do: round((x + y + z) / 3)
+    # WCA Regulations 9f1, 9f2, and 9f10: round the mean of the recorded attempts once.
+    if mean > 60_000, do: round(mean / 100) * 100, else: round(mean)
+  end
 
   @doc """
   Converts the given attempt result to a human-friendly string.

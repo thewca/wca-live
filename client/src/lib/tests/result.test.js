@@ -710,6 +710,46 @@ describe("timeNeededToOvertake", () => {
     ).toEqual(90);
   });
 
+  it("uses the precision on each side of the target mean", () => {
+    const format = { numberOfAttempts: 3 };
+    const result = {
+      best: 60100,
+      projectedAverage: 60100,
+      attempts: [{ result: 60100 }, { result: 60100 }],
+    };
+
+    expect(
+      timeNeededToOvertake(result, format, {
+        best: 60000,
+        projectedAverage: 60000,
+      }),
+    ).toEqual(59949);
+    expect(
+      timeNeededToOvertake(result, format, {
+        best: 59000,
+        projectedAverage: 60000,
+      }),
+    ).toEqual(59798);
+    expect(
+      timeNeededToOvertake(result, format, {
+        best: 59000,
+        projectedAverage: 60100,
+      }),
+    ).toEqual(59949);
+  });
+
+  it("returns a whole-second attempt when the time needed is over 10 minutes", () => {
+    const result = {
+      best: 59800,
+      projectedAverage: 59850,
+      attempts: [{ result: 59800 }, { result: 59900 }],
+    };
+    const target = { best: 59900, projectedAverage: 60000 };
+    expect(
+      timeNeededToOvertake(result, { numberOfAttempts: 3 }, target),
+    ).toEqual(60400);
+  });
+
   it("handles overtake for average", () => {
     let overtakeResult = { best: 50, projectedAverage: 100 };
     const format = { numberOfAttempts: 5 };
