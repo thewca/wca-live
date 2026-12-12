@@ -22,6 +22,8 @@ const COMPETITIONS_QUERY = gql`
       endTime
       venues {
         id
+        latitude
+        longitude
         country {
           iso2
         }
