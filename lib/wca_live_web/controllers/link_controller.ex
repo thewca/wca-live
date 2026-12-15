@@ -4,6 +4,15 @@ defmodule WcaLiveWeb.LinkController do
   alias WcaLive.Competitions
   alias WcaLive.Scoretaking
 
+  # Links usually come from the WCA website, where the competition may
+  # not be imported yet, so show the client's not found page instead.
+  def action(conn, _opts) do
+    apply(__MODULE__, action_name(conn), [conn, conn.params])
+  rescue
+    Ecto.NoResultsError ->
+      redirect(conn, to: "/not-found")
+  end
+
   def competition(conn, %{"wca_id" => wca_id}) do
     competition = Competitions.get_competition_by_wca_id!(wca_id)
     redirect(conn, to: "/competitions/#{competition.id}")

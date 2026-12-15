@@ -12,10 +12,9 @@ defmodule WcaLiveWeb.LinkControllerTest do
       assert redirected_to(conn) == "/competitions/#{competition.id}"
     end
 
-    test "responds with error when no competition is found", %{conn: conn} do
-      assert_error_sent 404, fn ->
-        get(conn, "/link/competitions/NONEXISTENT")
-      end
+    test "redirects to not found page when no competition is found", %{conn: conn} do
+      conn = get(conn, "/link/competitions/NONEXISTENT")
+      assert redirected_to(conn) == "/not-found"
     end
   end
 
@@ -30,12 +29,11 @@ defmodule WcaLiveWeb.LinkControllerTest do
       assert redirected_to(conn) == "/competitions/#{competition.id}/rounds/#{round.id}"
     end
 
-    test "responds with error when no round is found", %{conn: conn} do
+    test "redirects to not found page when no round is found", %{conn: conn} do
       competition = insert(:competition)
 
-      assert_error_sent 404, fn ->
-        get(conn, "/link/competitions/#{competition.wca_id}/rounds/333/1")
-      end
+      conn = get(conn, "/link/competitions/#{competition.wca_id}/rounds/333/1")
+      assert redirected_to(conn) == "/not-found"
     end
   end
 
@@ -58,16 +56,14 @@ defmodule WcaLiveWeb.LinkControllerTest do
       assert redirected_to(conn) == "/competitions/#{competition.id}/competitors/#{person.id}"
     end
 
-    test "responds with error when no person is found", %{conn: conn} do
+    test "redirects to not found page when no person is found", %{conn: conn} do
       competition = insert(:competition)
 
-      assert_error_sent 404, fn ->
-        get(conn, "/link/competitions/#{competition.wca_id}/competitors/1")
-      end
+      conn = get(conn, "/link/competitions/#{competition.wca_id}/competitors/1")
+      assert redirected_to(conn) == "/not-found"
 
-      assert_error_sent 404, fn ->
-        get(conn, "/link/competitions/#{competition.wca_id}/competitors/2020OTHR01")
-      end
+      conn = get(conn, "/link/competitions/#{competition.wca_id}/competitors/2020OTHR01")
+      assert redirected_to(conn) == "/not-found"
     end
   end
 end

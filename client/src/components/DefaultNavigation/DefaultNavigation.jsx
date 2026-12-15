@@ -1,5 +1,5 @@
 import { gql, useQuery } from "@apollo/client";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import Home from "../Home/Home";
 import DefaultLayout from "./DefaultLayout";
 import SignIn from "../SignIn/SignIn";
@@ -8,6 +8,7 @@ import Error from "../Error/Error";
 import Loading from "../Loading/Loading";
 import Account from "../Account/Account";
 import MyCompetitions from "../MyCompetitions/MyCompetitions";
+import NotFound from "../NotFound/NotFound";
 
 const CURRENT_USER_QUERY = gql`
   query CurrentUser {
@@ -40,8 +41,8 @@ function DefaultNavigation() {
           <Route path="my-competitions" element={<MyCompetitions />} />
         )}
         {currentUser && <Route path="account" element={<Account />} />}
-        {/* Wait for data before redirecting as the user routes are rendered conditionally. */}
-        {loaded && <Route path="*" element={<Navigate to="/" />} />}
+        {/* Wait for data as the user routes are rendered conditionally. */}
+        {loaded && <Route path="*" element={<NotFound />} />}
       </Routes>
     </DefaultLayout>
   );

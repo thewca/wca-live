@@ -9,6 +9,7 @@ import Podiums from "../Podiums/Podiums";
 import Error from "../Error/Error";
 import CompetitionLayout from "./CompetitionLayout";
 import Loading from "../Loading/Loading";
+import NotFound from "../NotFound/NotFound";
 
 const COMPETITION_QUERY = gql`
   query Competition($id: ID!) {
@@ -47,6 +48,7 @@ function CompetitionNavigation() {
   });
 
   if (error) return <Error error={error} />;
+  if (data && !data.competition) return <NotFound />;
 
   // Render the layout even if the competition is not loaded.
   // This improves UX and also starts loading data for the actual page (like CompetitionHome).
