@@ -27,6 +27,7 @@ function Competitors() {
 
   if (loading && !data) return <Loading />;
   if (error) return <Error error={error} />;
+  if (!data.competition) return null;
   const { competition } = data;
 
   return (

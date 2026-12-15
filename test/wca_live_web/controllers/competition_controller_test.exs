@@ -38,6 +38,13 @@ defmodule WcaLiveWeb.CompetitionControllerTest do
   end
 
   describe "show_results" do
+    test "returns 404 for a missing competition by id or WCA id", %{conn: conn} do
+      for id <- ["0", "NONEXISTENT"] do
+        conn = get(conn, "/api/competitions/#{id}/results")
+        assert json_response(conn, 404) == %{"error" => "not found"}
+      end
+    end
+
     test "returns results for a competition", %{conn: conn} do
       competition = insert(:competition, wca_id: "WC2019")
       competition_event = insert(:competition_event, competition: competition)

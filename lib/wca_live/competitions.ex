@@ -74,10 +74,12 @@ defmodule WcaLive.Competitions do
   @doc """
   Gets a single competition by WCA id.
   """
-  @spec fetch_competition_by_wca_id(String.t()) ::
-          {:ok, %Competition{}} | {:error, Ecto.Queryable.t()}
-  def fetch_competition_by_wca_id(id) do
-    Repo.fetch(where(Competition, wca_id: ^id))
+  @spec fetch_competition_by_wca_id(String.t()) :: {:ok, %Competition{}} | :error
+  def fetch_competition_by_wca_id(wca_id) do
+    case Repo.get_by(Competition, wca_id: wca_id) do
+      nil -> :error
+      competition -> {:ok, competition}
+    end
   end
 
   @doc """
@@ -95,23 +97,23 @@ defmodule WcaLive.Competitions do
   @doc """
   Finds person by competition-scoped registrant id.
   """
-  @spec get_person_by_registrant_id!(term(), pos_integer()) :: %Person{}
-  def get_person_by_registrant_id!(competition_id, registrant_id) do
-    Repo.one!(
-      from person in Person,
-        where: person.competition_id == ^competition_id and person.registrant_id == ^registrant_id
-    )
+  @spec fetch_person_by_registrant_id(term(), pos_integer()) :: {:ok, %Person{}} | :error
+  def fetch_person_by_registrant_id(competition_id, registrant_id) do
+    case Repo.get_by(Person, competition_id: competition_id, registrant_id: registrant_id) do
+      nil -> :error
+      person -> {:ok, person}
+    end
   end
 
   @doc """
   Finds person by WCA ID.
   """
-  @spec get_person_by_wca_id!(term(), String.t()) :: %Person{}
-  def get_person_by_wca_id!(competition_id, wca_id) do
-    Repo.one!(
-      from person in Person,
-        where: person.competition_id == ^competition_id and person.wca_id == ^wca_id
-    )
+  @spec fetch_person_by_wca_id(term(), String.t()) :: {:ok, %Person{}} | :error
+  def fetch_person_by_wca_id(competition_id, wca_id) do
+    case Repo.get_by(Person, competition_id: competition_id, wca_id: wca_id) do
+      nil -> :error
+      person -> {:ok, person}
+    end
   end
 
   @doc """

@@ -1,32 +1,28 @@
-import { Box, Typography, Grid } from "@mui/material";
-import errorImage from "../Error/error.svg";
+import { Link } from "@mui/material";
+import { Helmet } from "react-helmet-async";
+import { Link as RouterLink } from "react-router-dom";
+import Error from "../Error/Error";
 
-function NotFound() {
+function NotFound({ fromCompetitionLink = false }) {
   return (
-    <Box sx={{ width: "100%", py: 4 }}>
-      <Grid container direction="column" spacing={2} alignItems="center">
-        <Grid item>
-          <Typography variant="h5">Page not found</Typography>
-        </Grid>
-        <Grid item>
-          <Box
-            component="img"
-            src={errorImage}
-            height={300}
-            alt="not found"
-            sx={{ maxWidth: "100%" }}
-          />
-        </Grid>
-        <Grid item>
-          <Typography variant="subtitle1" align="center">
-            The page you are looking for does not exist.
+    <>
+      <Helmet>
+        <title>Page not found - WCA Live</title>
+      </Helmet>
+      <Error title="Page not found">
+        {fromCompetitionLink && (
+          <>
+            The competition may not have been imported to WCA Live yet.
             <br />
-            If you followed this link from the WCA website, the competition has
-            probably not been imported to WCA Live yet.
-          </Typography>
-        </Grid>
-      </Grid>
-    </Box>
+            Try the original link again later.
+            <br />
+          </>
+        )}
+        <Link component={RouterLink} to="/">
+          Find a competition
+        </Link>
+      </Error>
+    </>
   );
 }
 

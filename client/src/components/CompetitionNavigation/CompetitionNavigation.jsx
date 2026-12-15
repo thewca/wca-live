@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useParams } from "react-router-dom";
+import { Routes, Route, useParams } from "react-router-dom";
 import { gql, useQuery } from "@apollo/client";
 import { Helmet } from "react-helmet-async";
 import CompetitionHome from "../CompetitionHome/CompetitionHome";
@@ -7,6 +7,7 @@ import Competitors from "../Competitors/Competitors";
 import Competitor from "../Competitor/Competitor";
 import Podiums from "../Podiums/Podiums";
 import Error from "../Error/Error";
+import DefaultLayout from "../DefaultNavigation/DefaultLayout";
 import CompetitionLayout from "./CompetitionLayout";
 import Loading from "../Loading/Loading";
 import NotFound from "../NotFound/NotFound";
@@ -48,7 +49,13 @@ function CompetitionNavigation() {
   });
 
   if (error) return <Error error={error} />;
-  if (data && !data.competition) return <NotFound />;
+  if (data && !data.competition) {
+    return (
+      <DefaultLayout>
+        <NotFound />
+      </DefaultLayout>
+    );
+  }
 
   // Render the layout even if the competition is not loaded.
   // This improves UX and also starts loading data for the actual page (like CompetitionHome).
@@ -68,10 +75,7 @@ function CompetitionNavigation() {
         <Route path="competitors" element={<Competitors />} />
         <Route path="competitors/:competitorId" element={<Competitor />} />
         <Route path="podiums" element={<Podiums />} />
-        <Route
-          path="*"
-          element={<Navigate to={`/competitions/${competitionId}`} />}
-        />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </CompetitionLayout>
   );

@@ -47,13 +47,27 @@ defmodule WcaLive.Scoretaking do
   """
   @spec get_round_by_event_and_number!(term(), String.t(), pos_integer()) :: %Round{}
   def get_round_by_event_and_number!(competition_id, event_id, round_number) do
-    Repo.one!(
-      from round in Round,
-        join: competition_event in assoc(round, :competition_event),
-        where:
-          competition_event.competition_id == ^competition_id and round.number == ^round_number and
-            competition_event.event_id == ^event_id
-    )
+    Repo.one!(round_by_event_and_number(competition_id, event_id, round_number))
+  end
+
+  @doc """
+  Finds a round by event id and number.
+  """
+  @spec fetch_round_by_event_and_number(term(), String.t(), pos_integer()) ::
+          {:ok, %Round{}} | :error
+  def fetch_round_by_event_and_number(competition_id, event_id, round_number) do
+    case Repo.one(round_by_event_and_number(competition_id, event_id, round_number)) do
+      nil -> :error
+      round -> {:ok, round}
+    end
+  end
+
+  defp round_by_event_and_number(competition_id, event_id, round_number) do
+    from round in Round,
+      join: competition_event in assoc(round, :competition_event),
+      where:
+        competition_event.competition_id == ^competition_id and round.number == ^round_number and
+          competition_event.event_id == ^event_id
   end
 
   @doc """

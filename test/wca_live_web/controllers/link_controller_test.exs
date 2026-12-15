@@ -35,6 +35,14 @@ defmodule WcaLiveWeb.LinkControllerTest do
       conn = get(conn, "/link/competitions/#{competition.wca_id}/rounds/333/1")
       assert redirected_to(conn) == "/not-found"
     end
+
+    test "redirects to not found page for an invalid round number", %{conn: conn} do
+      round = insert(:round, number: 1)
+      competition = round.competition_event.competition
+
+      conn = get(conn, "/link/competitions/#{competition.wca_id}/rounds/333/1a")
+      assert redirected_to(conn) == "/not-found"
+    end
   end
 
   describe "competitor" do
