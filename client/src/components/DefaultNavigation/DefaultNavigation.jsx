@@ -8,6 +8,7 @@ import Error from "../Error/Error";
 import Loading from "../Loading/Loading";
 import Account from "../Account/Account";
 import MyCompetitions from "../MyCompetitions/MyCompetitions";
+import NotFound from "../NotFound/NotFound";
 
 const CURRENT_USER_QUERY = gql`
   query CurrentUser {
@@ -27,7 +28,8 @@ function DefaultNavigation() {
   if (error) return <Error error={error} />;
 
   const loaded = !loading || !!data;
-  const currentUser = data ? data.currentUser : null;
+  const currentUser = data?.currentUser;
+  const redirectHome = loaded && <Navigate to="/" replace />;
 
   return (
     <DefaultLayout currentUser={currentUser} loaded={loaded}>
@@ -36,12 +38,16 @@ function DefaultNavigation() {
         <Route path="" element={<Home />} />
         <Route path="sign-in" element={<SignIn />} />
         <Route path="about" element={<About />} />
-        {currentUser && (
-          <Route path="my-competitions" element={<MyCompetitions />} />
-        )}
-        {currentUser && <Route path="account" element={<Account />} />}
-        {/* Wait for data before redirecting as the user routes are rendered conditionally. */}
-        {loaded && <Route path="*" element={<Navigate to="/" />} />}
+        <Route path="not-found" element={<NotFound fromCompetitionLink />} />
+        <Route
+          path="my-competitions"
+          element={currentUser ? <MyCompetitions /> : redirectHome}
+        />
+        <Route
+          path="account"
+          element={currentUser ? <Account /> : redirectHome}
+        />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </DefaultLayout>
   );

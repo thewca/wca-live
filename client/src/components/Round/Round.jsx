@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { gql, useQuery } from "@apollo/client";
-import { Routes, Route, Navigate, useParams } from "react-router-dom";
+import { Routes, Route, useParams } from "react-router-dom";
 import { Grid } from "@mui/material";
 import Loading from "../Loading/Loading";
 import Error from "../Error/Error";
+import NotFound from "../NotFound/NotFound";
 import ResultsProjector from "../ResultsProjector/ResultsProjector";
 import RoundResults from "../RoundResults/RoundResults";
 import RoundToolbar from "./RoundToolbar";
@@ -116,8 +117,9 @@ function Round() {
     }
   }, [subscribeToMore, roundId, shouldSubscribe]);
 
-  if (!data) return <Loading />;
   if (error) return <Error error={error} />;
+  if (newData?.round === null) return <NotFound />;
+  if (!data?.round) return <Loading />;
   const { round } = data;
 
   return (
@@ -163,14 +165,7 @@ function Round() {
                 />
               }
             />
-            <Route
-              path="*"
-              element={
-                <Navigate
-                  to={`/competitions/${competitionId}/rounds/${roundId}`}
-                />
-              }
-            />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Grid>
       </Grid>

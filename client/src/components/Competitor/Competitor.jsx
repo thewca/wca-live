@@ -4,6 +4,7 @@ import { Grid, Typography } from "@mui/material";
 import wcaLogo from "./wca-logo.svg";
 import Loading from "../Loading/Loading";
 import Error from "../Error/Error";
+import NotFound from "../NotFound/NotFound";
 import FlagIcon from "../FlagIcon/FlagIcon";
 import CompetitorResults from "../CompetitorResults/CompetitorResults";
 import { wcaUrl } from "../../lib/urls";
@@ -61,6 +62,7 @@ function Competitor() {
 
   if (loading && !data) return <Loading />;
   if (error) return <Error error={error} />;
+  if (!data.person) return <NotFound />;
   const { person } = data;
 
   return (

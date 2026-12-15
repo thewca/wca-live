@@ -37,7 +37,7 @@ defmodule WcaLiveWeb.CompetitionController do
         |> put_status(200)
         |> json(results)
 
-      {:error, _} ->
+      :error ->
         conn
         |> put_status(404)
         |> json(%{error: "not found"})
@@ -195,8 +195,14 @@ defmodule WcaLiveWeb.CompetitionController do
 
   defp fetch_competition_by_id_or_wca_id(id_or_wca_id) do
     case Integer.parse(id_or_wca_id) do
-      {id, _} -> Competitions.fetch_competition(id)
-      _ -> Competitions.fetch_competition_by_wca_id(id_or_wca_id)
+      {id, _} ->
+        case Competitions.get_competition(id) do
+          nil -> :error
+          competition -> {:ok, competition}
+        end
+
+      _ ->
+        Competitions.fetch_competition_by_wca_id(id_or_wca_id)
     end
   end
 
