@@ -1,15 +1,14 @@
 import { gql, useQuery } from "@apollo/client";
 import { Box, Grid, Paper } from "@mui/material";
+import HomeNotice from "./HomeNotice";
 import Error from "../Error/Error";
 import HomeFooter from "./HomeFooter";
 import HomeCompetitions from "./HomeCompetitions";
 import HomeToolbar from "./HomeToolbar";
 import Loading from "../Loading/Loading";
-import RecordList from "../RecordList/RecordList";
 import { isUpcoming, isInProgress, isPast } from "../../lib/competition";
 import { orderBy } from "../../lib/utils";
 import { monthAgoDateString } from "../../lib/date";
-import { RECORD_LIST_RECORD_FRAGMENT } from "../RecordList/fragments";
 
 const COMPETITIONS_QUERY = gql`
   query Competitions($from: Date!) {
@@ -29,11 +28,7 @@ const COMPETITIONS_QUERY = gql`
         }
       }
     }
-    recentRecords {
-      ...records
-    }
   }
-  ${RECORD_LIST_RECORD_FRAGMENT}
 `;
 
 function Home() {
@@ -43,7 +38,6 @@ function Home() {
 
   if (loading && !data) return <Loading />;
   if (error) return <Error error={error} />;
-  const { recentRecords } = data;
 
   const competitions = orderBy(data.competitions, [
     (competition) => competition.startTime,
@@ -65,6 +59,9 @@ function Home() {
     >
       <Grid container spacing={2} direction="column" sx={{ flexGrow: 1 }}>
         <Grid item>
+          <HomeNotice />
+        </Grid>
+        <Grid item>
           <HomeToolbar
             upcoming={upcoming}
             inProgress={inProgress}
@@ -80,11 +77,11 @@ function Home() {
             />
           </Paper>
         </Grid>
-        <Grid item>
+        {/* <Grid item>
           <Paper>
             <RecordList title="Recent records" records={recentRecords} />
           </Paper>
-        </Grid>
+        </Grid> */}
         <Grid item sx={{ flexGrow: 1 }} />
         <Grid item sx={{ width: "100%" }}>
           <HomeFooter />
