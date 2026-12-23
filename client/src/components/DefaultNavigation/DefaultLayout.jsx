@@ -17,7 +17,7 @@ function DefaultLayout({ currentUser, loaded, children }) {
           <Grid item>
             <Box
               component={RouterLink}
-              to="/"
+              to="/competitions"
               sx={{
                 display: "flex",
                 alignItems: "center",

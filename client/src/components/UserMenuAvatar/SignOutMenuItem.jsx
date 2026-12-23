@@ -10,7 +10,7 @@ function SignOutMenuItem() {
 
   function handleSignOut() {
     signOut().then(() => {
-      navigate("/");
+      navigate("/competitions");
       apolloClient.resetStore();
     });
   }

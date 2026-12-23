@@ -19,7 +19,7 @@
 ## Introduction
 
 
-Welcome to the [WCA Live](https://live.worldcubeassociation.org) repository!
+Welcome to the [WCA Live](https://live.worldcubeassociation.org/competitions) repository!
 Here you can find all the source code that helps to run hundreds of official
 WCA competitions a year. Check out the [About](https://live.worldcubeassociation.org/about)
 page for more background information on where and how this platform is used.
@@ -119,7 +119,7 @@ services to them. Running it for the first time builds the docker images and ins
 all dependencies, so it may take a while. Subsequent runs should be relatively quick.
 
 Once everything is up and running you should be able to access the app at
-[`localhost:3000`](http://localhost:3000).
+[`localhost:3000/competitions`](http://localhost:3000/competitions).
 
 Having the containers running you can easily execute custom commands inside them,
 just as you'd do on your machine. A few examples:

@@ -29,13 +29,13 @@ function DefaultNavigation() {
 
   const loaded = !loading || !!data;
   const currentUser = data?.currentUser;
-  const redirectHome = loaded && <Navigate to="/" replace />;
+  const redirectHome = loaded && <Navigate to="/competitions" replace />;
 
   return (
     <DefaultLayout currentUser={currentUser} loaded={loaded}>
       {loading && <Loading />}
       <Routes>
-        <Route path="" element={<Home />} />
+        <Route path="competitions" element={<Home />} />
         <Route path="sign-in" element={<SignIn />} />
         <Route path="about" element={<About />} />
         <Route path="not-found" element={<NotFound fromCompetitionLink />} />

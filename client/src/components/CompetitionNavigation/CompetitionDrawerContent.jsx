@@ -18,7 +18,7 @@ function CompetitionDrawerContent({ competition }) {
       >
         <IconButton
           component={RouterLink}
-          to="/"
+          to="/competitions"
           aria-label="Homepage"
           size="large"
         >

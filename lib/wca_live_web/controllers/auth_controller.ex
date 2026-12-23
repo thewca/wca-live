@@ -24,7 +24,7 @@ defmodule WcaLiveWeb.AuthController do
 
     conn
     |> UserAuth.sign_in_user(user)
-    |> redirect_to_app(to: "/")
+    |> redirect_to_app(to: "/competitions")
   end
 
   def sign_in_by_code(conn, params) do

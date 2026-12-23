@@ -22,7 +22,7 @@ function SignInCode() {
       setLoading(false);
 
       if (status === "ok") {
-        navigate("/");
+        navigate("/competitions");
         apolloClient.resetStore();
       } else {
         enqueueSnackbar(formatSentence(message), { variant: "error" });

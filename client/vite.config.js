@@ -13,6 +13,7 @@ export default defineConfig({
     port: 3000,
     host: true,
     proxy: {
+      "^/$": "http://127.0.0.1:4000",
       "/auth": "http://127.0.0.1:4000",
     },
     // Uncomment when running using Docker on Windows.

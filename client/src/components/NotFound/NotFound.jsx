@@ -18,7 +18,7 @@ function NotFound({ fromCompetitionLink = false }) {
             <br />
           </>
         )}
-        <Link component={RouterLink} to="/">
+        <Link component={RouterLink} to="/competitions">
           Find a competition
         </Link>
       </Error>
