@@ -18,6 +18,8 @@ defmodule WcaLiveWeb.Router do
     plug WcaLiveWeb.Context
   end
 
+  get "/", WcaLiveWeb.HomeController, :index
+
   get "/health", WcaLiveWeb.HealthController, :index
 
   scope "/oauth", WcaLiveWeb do
